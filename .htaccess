@@ -1,0 +1,13 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Bloquea el acceso web directo a todo backend excepto /backend/public.
+    RewriteCond %{REQUEST_URI} !^/backend/public(?:/.*)?$ [NC]
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

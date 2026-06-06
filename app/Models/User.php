@@ -56,4 +56,57 @@ class User extends Authenticatable
     {
         return $this->rol === 'admin';
     }
+
+    public function shareKey(): string
+    {
+        $encodedId = self::base64UrlEncode((string) $this->getKey());
+        $signature = substr(hash_hmac('sha256', $encodedId, (string) config('app.key')), 0, 32);
+
+        return $encodedId.'.'.$signature;
+    }
+
+    public static function fromShareKey(string $shareKey): ?self
+    {
+        [$encodedId, $signature] = array_pad(explode('.', $shareKey, 2), 2, null);
+
+        if (! $encodedId || ! $signature) {
+            return null;
+        }
+
+        $expectedSignature = substr(
+            hash_hmac('sha256', $encodedId, (string) config('app.key')),
+            0,
+            32
+        );
+
+        if (! hash_equals($expectedSignature, $signature)) {
+            return null;
+        }
+
+        $decodedId = self::base64UrlDecode($encodedId);
+
+        if ($decodedId === null || ! ctype_digit($decodedId)) {
+            return null;
+        }
+
+        return self::query()->find((int) $decodedId);
+    }
+
+    private static function base64UrlEncode(string $value): string
+    {
+        return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
+    }
+
+    private static function base64UrlDecode(string $value): ?string
+    {
+        $padding = strlen($value) % 4;
+
+        if ($padding > 0) {
+            $value .= str_repeat('=', 4 - $padding);
+        }
+
+        $decoded = base64_decode(strtr($value, '-_', '+/'), true);
+
+        return $decoded === false ? null : $decoded;
+    }
 }
