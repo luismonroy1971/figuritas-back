@@ -26,7 +26,7 @@ class ShareController extends Controller
         $shareKey = $user->shareKey();
 
         return response()->json([
-            'message' => 'Enlace de lista compartida generado correctamente.',
+            'message' => 'Enlace publico generado correctamente. Cualquier persona con la URL puede verlo sin iniciar sesion.',
             'share_key' => $shareKey,
             'share_path' => "/compartir/{$shareKey}/album/{$album->id}",
             'album' => [
